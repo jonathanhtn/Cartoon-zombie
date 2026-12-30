@@ -18,14 +18,15 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8996a1);scene.fog=new THREE.Fog(0x8996a1,28,78);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,120);camera.rotation.order='YXZ';
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdcecff,0x51402c,1.65));const sun=new THREE.DirectionalLight(0xffdfb2,2.1);sun.position.set(-12,20,9);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce8ff,0x33271e,1.25));const sun=new THREE.DirectionalLight(0xffbd83,2.7);sun.position.set(-18,11,34);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-42;sun.shadow.bias=-0.00025;sun.shadow.normalBias=.035;sun.shadow.radius=5;scene.add(sun);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const M={floor:mat(0x514b45),wall:mat(0x776b5b),plaster:mat(0x9a8b70),dark:mat(0x24272b),red:mat(0x823b35),gold:mat(0xd49b39,.35,.55),wood:mat(0x60432f),green:mat(0x52654b),outside:mat(0x555e49),concrete:mat(0x777a76),blue:mat(0x344c5b),skin:mat(0x79a46d),eye:mat(0x211c18),metal:mat(0x454c50,.32,.75)};
+function makeNormalTexture(size=128){const data=new Uint8Array(size*size*4);const h=(x,y)=>{let v=0;for(let k=1;k<=4;k++)v+=Math.sin(x*.19*k+Math.sin(y*.13*k))*Math.cos(y*.17*k)*.5/k;return v};for(let y=0;y<size;y++)for(let x=0;x<size;x++){let dx=(h(x+1,y)-h(x-1,y))*2.2,dy=(h(x,y+1)-h(x,y-1))*2.2;let nx=-dx,ny=-dy,nz=1,l=Math.hypot(nx,ny,nz),i=(y*size+x)*4;data[i]=(nx/l*.5+.5)*255;data[i+1]=(ny/l*.5+.5)*255;data[i+2]=(nz/l*.5+.5)*255;data[i+3]=255}const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,4);t.needsUpdate=true;return t}const grainNormal=makeNormalTexture();for(const key of ['floor','concrete','wood','outside']){M[key].normalMap=grainNormal;M[key].normalScale.set(.32,.32);M[key].needsUpdate=true}M.metal.roughness=.28;M.gold.roughness=.24;M.gold.metalness=.68;M.blue.roughness=.3;M.skin.roughness=.92;
 function box(x,y,z,sx,sy,sz,m,group=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
 function floor(x,z,w,d,m){box(x,-.22,z,w,.4,d,m)}
 // MAP: theatre, armurerie, salle des machines, cour extérieure
-floor(0,0,30,30,M.floor);floor(-23,0,16,30,M.wood);floor(23,0,16,30,M.concrete);floor(0,29,30,28,M.outside);
+floor(0,0,30,30,M.floor);floor(-23,0,16,30,M.wood);floor(23,0,16,30,M.concrete);const terrainGeo=new THREE.PlaneGeometry(30,28,64,64);terrainGeo.rotateX(-Math.PI/2);const tp=terrainGeo.attributes.position;for(let i=0;i<tp.count;i++){const x=tp.getX(i),z=tp.getZ(i);let n=Math.sin(x*.31+Math.cos(z*.22))*0.22+Math.sin(z*.67+x*.13)*.11+Math.cos(x*1.7+z*.9)*.045;tp.setY(i,n)}terrainGeo.computeVertexNormals();const terrain=new THREE.Mesh(terrainGeo,M.outside);terrain.position.set(0,.02,29);terrain.receiveShadow=true;terrain.castShadow=true;scene.add(terrain);
 function wall(x,z,w,h,d,m=M.wall){return box(x,h/2,z,w,h,d,m)}
 // Enveloppe avec accès contrôlables
 wall(0,-15,30,8,.7);wall(-15,-9,.7,8,12);wall(-15,9,.7,8,12);wall(15,-9,.7,8,12);wall(15,9,.7,8,12);wall(-8,15,12,8,.7);wall(8,15,12,8,.7);
@@ -50,10 +51,11 @@ box(23,1.2,-7,4,2.4,3,M.dark);box(23,2.6,-7,4.2,.2,3.2,M.gold);
 for(let x of [18,28]){box(x,3,-12,.35,6,.35,M.metal);box(x,5.8,-12,1,.25,1,M.gold)}
 for(let z=-10;z<12;z+=4)box(29,3,z,.3,.3,3,M.gold);
 // Cour extérieure: herbe, terre, arbres, clôtures et carcasse de voiture
+function groundShade(x,z,sx,sz,opacity=.22){const m=new THREE.MeshBasicMaterial({color:0x10130f,transparent:true,opacity,depthWrite:false});const o=new THREE.Mesh(new THREE.CircleGeometry(1,20),m);o.rotation.x=-Math.PI/2;o.position.set(x,.035,z);o.scale.set(sx,sz,1);scene.add(o);return o}groundShade(8,30,3.2,1.6,.38);
 for(let i=0;i<55;i++){let x=(Math.random()-.5)*27,z=17+Math.random()*24;let tuft=box(x,.02,z,.18,.08,.6,mat(0x536b42));tuft.rotation.y=Math.random()*3}
 for(let x=-14;x<=14;x+=4){box(x,1.4,42,3,2.8,.25,M.metal);box(x,2.9,42,3,.15,.3,M.gold)}
 box(8,.8,30,5,1.2,2.3,M.dark);box(8,1.45,30,3.6,.3,1.8,M.blue);
-for(let x of [-12,13]){let trunk=box(x,2,25,.7,4,.7,M.wood);for(let j=0;j<4;j++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7-j*.2,1),M.green);crown.position.set(x+(Math.random()-.5),4.4+j*.4,25+(Math.random()-.5));crown.castShadow=true;scene.add(crown)}}
+for(let x of [-12,13]){groundShade(x,25,2.5,2,.28);let trunk=box(x,2,25,.7,4,.7,M.wood);trunk.material=M.wood;for(let j=0;j<4;j++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7-j*.2,1),M.green);crown.position.set(x+(Math.random()-.5),4.4+j*.4,25+(Math.random()-.5));crown.castShadow=true;scene.add(crown)}}
 for(let i=0;i<24;i++){let x=(Math.random()-.5)*26,z=18+Math.random()*22;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.45,0),M.concrete);rock.position.set(x,.12,z);rock.rotation.set(Math.random(),Math.random(),Math.random());scene.add(rock)}
 // Fenêtres barricadées et points d'apparition
 const barriers=[];
@@ -61,7 +63,7 @@ function barrier(x,z,rot=0){const g=new THREE.Group();for(let i=0;i<5;i++){let b
 barrier(-8,-14.3,0);barrier(8,-14.3,0);barrier(-14.3,-8,Math.PI/2);barrier(14.3,8,Math.PI/2);barrier(-8,14.3,0);barrier(8,14.3,0);
 camera.position.set(0,1.65,7);
 let yaw=0,pitch=0,health=100,score=500,kills=0,wave=1,ammo=12,reserve=60,reloading=false,playing=false,moveX=0,moveY=0,jumpV=0,onGround=true,breakTimer=0,intermission=0,spawnQueue=0,spawnTimer=0,weapon='PISTOLET',damagePower=1,rapidUntil=0;
-const zombies=[],tracers=[],effects=[];const ui=id=>document.getElementById(id);
+const zombies=[],tracers=[],effects=[];const particles=[];const dustMat=new THREE.MeshBasicMaterial({color:0xb6a58a,transparent:true,opacity:.38,depthWrite:false});const leafMat=new THREE.MeshBasicMaterial({color:0x8c9a55,side:THREE.DoubleSide,transparent:true,opacity:.8});function burstDust(x,z,count=8){for(let i=0;i<count;i++){const leaf=Math.random()<.28;const p=new THREE.Mesh(new THREE.SphereGeometry(leaf?.055:.035,5,4),leaf?leafMat:dustMat);p.position.set(x+(Math.random()-.5)*.8,.12+Math.random()*.3,z+(Math.random()-.5)*.8);scene.add(p);particles.push({p,v:new THREE.Vector3((Math.random()-.5)*1.3,.35+Math.random()*1.1,(Math.random()-.5)*1.3),life:.7+Math.random()*1.2,spin:(Math.random()-.5)*5})}}const ui=id=>document.getElementById(id);
 function hud(){ui('wave').textContent=wave;ui('kills').textContent=kills;ui('score').textContent=score;ui('health').textContent=health;ui('ammo').textContent=ammo+' / '+reserve;ui('weaponName').textContent=weapon}
 function say(t,ms=1800){ui('message').textContent=t;if(ms)setTimeout(()=>{if(ui('message').textContent===t)ui('message').textContent=''},ms)}
 // Arme visible en bas à droite, modèle stylisé
@@ -102,14 +104,14 @@ let nx=camera.position.x+(forward.x*moveY+right.x*moveX)*speed*dt,nz=camera.posi
 // limites générales de la carte; passages entre zones via portes ouvertes
 nx=THREE.MathUtils.clamp(nx,-29.3,29.3);nz=THREE.MathUtils.clamp(nz,-13.8,40.5);
 for(const d of doors){let close=!d.open&&Math.hypot(nx-d.x,nz-d.z)<3.2;if(close){if(d.axis==='x')nx=camera.position.x;else nz=camera.position.z}}
-camera.position.x=nx;camera.position.z=nz;
+if(Math.hypot(nx-camera.position.x,nz-camera.position.z)>.012&&camera.position.z>15&&Math.random()<.28)burstDust(camera.position.x,camera.position.z,2);camera.position.x=nx;camera.position.z=nz;
 if(!onGround||jumpV>0){camera.position.y+=jumpV*dt;jumpV-=15*dt;if(camera.position.y<=1.65){camera.position.y=1.65;jumpV=0;onGround=true}}
 camera.rotation.set(pitch,yaw,0);
 for(const z of [...zombies]){let dx=camera.position.x-z.g.position.x,dz=camera.position.z-z.g.position.z,d=Math.hypot(dx,dz);z.phase+=dt*7;z.g.position.y=Math.max(0,Math.sin(z.phase)*.045);if(z.climbing&&d>4.5){let tx=z.bar.x,tz=z.bar.z;z.g.position.x+=(tx-z.g.position.x)*dt*.7;z.g.position.z+=(tz-z.g.position.z)*dt*.7;if(Math.hypot(z.g.position.x-tx,z.g.position.z-tz)<.7){z.climbing=false;z.bar.boards=Math.max(0,z.bar.boards-1);if(z.bar.boards===0)for(let child of z.bar.g.children)child.visible=false}}
 else if(d>1.25){z.g.position.x+=dx/d*z.speed*dt;z.g.position.z+=dz/d*z.speed*dt;z.g.lookAt(camera.position.x,0,camera.position.z)}else{z.hit+=dt;if(z.hit>1.15){z.hit=0;damage()}}}
 if(spawnQueue===0&&zombies.length===0&&intermission===0)startBreak();
 }
-for(let i=tracers.length-1;i>=0;i--){tracers[i].life-=dt;if(tracers[i].life<=0){scene.remove(tracers[i].line);tracers.splice(i,1)}}
+for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;a.p.position.addScaledVector(a.v,dt);a.v.y-=.55*dt;a.p.rotation.z+=a.spin*dt;a.p.material.opacity=Math.max(0,Math.min(.8,a.life));if(a.life<=0){scene.remove(a.p);a.p.geometry.dispose();particles.splice(i,1)}}for(let i=tracers.length-1;i>=0;i--){tracers[i].life-=dt;if(tracers[i].life<=0){scene.remove(tracers[i].line);tracers.splice(i,1)}}
 renderer.render(scene,camera)}loop();
 // commandes tactiles
 const stick=ui('stick'),nub=ui('nub');let stickId=null;
