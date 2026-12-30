@@ -36,7 +36,37 @@ wall(23,-15,16,8,.7,M.concrete);wall(23,15,16,8,.7,M.concrete);wall(31,0,.7,8,30
 // Les ouvertures centrales restent libres pour les portes interactives.
 // ouvertures latérales vers salles: deux panneaux de porte coulissants
 const doors=[];
-function door(name,x,z,axis,cost){const g=new THREE.Group();if(axis==='x'){box(0,2,0,.45,4,5.6,M.wood,g);box(0,3.8,0,.55,.18,5.8,M.gold,g)}else{box(0,2,0,5.6,4,.45,M.wood,g);box(0,3.8,0,5.8,.18,.55,M.gold,g)}g.position.set(x,0,z);scene.add(g);doors.push({name,g,x,z,axis,cost,open:false});return g}
+function door(name,x,z,axis,cost){
+ const g=new THREE.Group(),leaves=[];
+ const wide=5.6,post=.24;
+ if(axis==='x'){
+  box(0,2,-2.82,.42,4,.34,M.metal,g);box(0,2,2.82,.42,4,.34,M.metal,g);box(0,3.94,0,.46,.24,5.95,M.metal,g);
+  for(const side of [-1,1]){
+   const hinge=new THREE.Group();hinge.position.set(0,0,side*2.68);g.add(hinge);
+   box(0,1.95,-side*1.31,.2,3.72,2.62,M.wood,hinge);
+   box(.115,1.95,-side*1.31,.035,3.38,2.28,M.red,hinge);
+   for(const yy of [.62,3.25]){box(.14,yy,-side*1.31,.045,.12,2.42,M.gold,hinge)}
+   box(.15,1.95,-side*1.31,.05,2.7,.09,M.gold,hinge);
+   for(const zz of [-side*.35,-side*2.27]){box(.16,1.95,zz,.07,2.85,.055,M.gold,hinge)}
+   const handle=new THREE.Mesh(new THREE.TorusGeometry(.09,.025,7,12),M.gold);handle.position.set(.19,1.95,-side*1.05);handle.rotation.y=Math.PI/2;hinge.add(handle);
+   for(const yy of [.28,1.85,3.45]){const pin=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.12,10),M.gold);pin.rotation.z=Math.PI/2;pin.position.set(-.25,yy,0);hinge.add(pin)}
+   leaves.push({group:hinge,side});
+  }
+ }else{
+  box(-2.82,2,0,.34,4,.42,M.metal,g);box(2.82,2,0,.34,4,.42,M.metal,g);box(0,3.94,0,5.95,.24,.46,M.metal,g);
+  for(const side of [-1,1]){
+   const hinge=new THREE.Group();hinge.position.set(side*2.68,0,0);g.add(hinge);
+   box(-side*1.31,1.95,0,2.62,3.72,.2,M.wood,hinge);
+   box(-side*1.31,1.95,.115,2.28,3.38,.035,M.red,hinge);
+   for(const xx of [-side*.35,-side*2.27])box(xx,1.95,.16,.055,2.85,.07,M.gold,hinge);
+   for(const yy of [.62,3.25])box(-side*1.31,yy,.14,2.42,.12,.045,M.gold,hinge);
+   const handle=new THREE.Mesh(new THREE.TorusGeometry(.09,.025,7,12),M.gold);handle.position.set(-side*1.05,1.95,.19);hinge.add(handle);
+   for(const yy of [.28,1.85,3.45]){const pin=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.12,10),M.gold);pin.position.set(0,yy,.25);hinge.add(pin)}
+   leaves.push({group:hinge,side});
+  }
+ }
+ g.position.set(x,0,z);scene.add(g);doors.push({name,g,x,z,axis,cost,open:false,leaves});return g
+}
 door('ARMURERIE',-15,0,'x',750);door('SALLE DES MACHINES',15,0,'x',1000);door('COUR EXTÉRIEURE',0,15,'z',1250);
 // Signalétique lisible et repères architecturaux
 function signTexture(title,sub,color){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='#171d22';g.fillRect(0,0,512,160);g.fillStyle=color;g.fillRect(0,0,14,160);g.strokeStyle='#e8d7b5';g.lineWidth=5;g.strokeRect(20,12,476,136);g.fillStyle='#fff0d2';g.font='bold 43px system-ui';g.fillText(title,38,72);g.fillStyle='#c2cbd0';g.font='bold 22px system-ui';g.fillText(sub,40,112);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -49,7 +79,22 @@ sign(0,3.1,14.55,'COUR EXTÉRIEURE','ACCÈS — 1250 POINTS','#91ad68',Math.PI);
 wall(0,-14.5,18,3,.3,M.dark);box(0,.35,-11,12,.7,3,M.wood);box(0,.8,-12.5,12,.25,.3,M.gold);
 for(let x=-8;x<=8;x+=2.6){box(x,2.5,-14.35,.18,2.8,.18,M.gold)}
 for(let z=-8;z<12;z+=3.8)for(const x of [-12,12]){box(x,1.2,z,1.5,2.4,1.5,M.red);box(x,2.5,z,1.7,.25,1.7,M.gold)}
-for(let z=-6;z<12;z+=3.3)for(const x of [-5,5]){box(x,.5,z,3,1,.75,M.wood);box(x,1.08,z,3,.16,.8,M.red)}
+// Deux banquettes de théâtre détaillées remplacent les rangées de meubles répétitives.
+function theatreBench(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ for(const xx of [-1.35,1.35]){
+  box(xx,.36,0,.16,.72,.18,M.wood,g);box(xx,.12,-.03,.3,.12,.32,M.metal,g);
+  box(xx,1.02,-.31,.13,.8,.16,M.wood,g);
+  const arm=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),M.gold);arm.position.set(xx,1.02,.02);arm.scale.set(1,.55,1.6);g.add(arm);
+ }
+ box(0,.72,0,3.05,.2,.72,M.wood,g);
+ box(0,.86,-.035,2.86,.13,.57,M.red,g);
+ box(0,1.28,-.32,2.95,.85,.18,M.wood,g);
+ box(0,1.28,-.205,2.7,.64,.055,M.red,g);
+ for(let xx=-1.15;xx<=1.16;xx+=.23){const stud=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),M.gold);stud.position.set(xx,1.58,-.13);g.add(stud)}
+ for(const xx of [-.9,.9]){const tear=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),mat(0x302a27));tear.scale.set(1,.4,.15);tear.position.set(xx,.94,-.11);g.add(tear)}
+}
+theatreBench(-5.6,-2.5);theatreBench(5.6,3.8);
 // Salle armurerie: établi, étagères et caisses
 for(let z=-10;z<=10;z+=5){box(-28,1.2,z,1.5,2.4,1.2,M.dark);box(-27.1,2.5,z,1.7,.2,1.4,M.gold)}
 box(-23,.8,-11,7,1.6,1.2,M.wood);for(let i=0;i<5;i++)box(-29+i*2.7,.5,8,1.4,1,.9,M.dark);
@@ -85,7 +130,23 @@ for(let x of [-12,13]){groundShade(x,25,2.5,2,.28);let trunk=box(x,2,25,.7,4,.7,
 const rockSolids=[];for(let i=0;i<18;i++){const x=(Math.random()-.5)*25,z=18+Math.random()*22,rr=.12+Math.random()*.22;const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(rr,1),mat(i%2?0x77746b:0x5c5b55,.96));rubble.position.set(x,rr*.45,z);rubble.rotation.set(Math.random(),Math.random(),Math.random());rubble.castShadow=true;rubble.receiveShadow=true;scene.add(rubble);rockSolids.push({x,z,r:rr*.8})}for(let i=0;i<24;i++){let x=(Math.random()-.5)*26,z=18+Math.random()*22;let rr=.25+Math.random()*.45;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rr,0),M.concrete);rock.position.set(x,.12,z);rock.rotation.set(Math.random(),Math.random(),Math.random());scene.add(rock);rockSolids.push({x,z,r:rr*.85})}
 // Fenêtres barricadées et points d'apparition
 const barriers=[];
-function barrier(x,z,rot=0){const g=new THREE.Group();for(let i=0;i<5;i++){let b=box(0,.35+i*.42,0,3.2,.16,.22,M.wood,g);b.rotation.z=(Math.random()-.5)*.12}for(let x2 of [-1.25,1.25])box(x2,1,0,.12,2.2,.3,M.gold,g);g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);barriers.push({g,x,z,rot,boards:5,spawn:0})}
+function barrier(x,z,rot=0){
+ const g=new THREE.Group(),planks=[];
+ for(let i=0;i<5;i++){
+  const y=.35+i*.42,plank=box(0,y,0,3.2,.19,.24,i%2?M.wood:mat(0x765238,.92),g);
+  plank.rotation.z=(Math.random()-.5)*.035;planks.push(plank);
+  for(const xx of [-1.38,1.38]){
+   const nail=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.025,8),M.metal);nail.rotation.x=Math.PI/2;nail.position.set(xx,y, -.135);g.add(nail);
+  }
+ }
+ for(const x2 of [-1.55,1.55]){
+  box(x2,1,0,.18,2.35,.32,M.wood,g);
+  for(const yy of [.2,1.0,1.8]){const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.04,8),M.gold);bolt.rotation.x=Math.PI/2;bolt.position.set(x2,yy,-.19);g.add(bolt)}
+ }
+ for(const yy of [.55,1.4])box(0,yy,.17,3.25,.1,.09,M.metal,g);
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);barriers.push({g,x,z,rot,boards:5,spawn:0,planks});
+}
+function setBarrierBoards(b,count){b.boards=THREE.MathUtils.clamp(count,0,5);b.planks.forEach((p,i)=>p.visible=i<b.boards)}
 barrier(-8,-14.3,0);barrier(8,-14.3,0);barrier(-14.3,-8,Math.PI/2);barrier(14.3,8,Math.PI/2);barrier(-8,14.3,0);barrier(8,14.3,0);for(const b of barriers)solidBoxes.push({x:b.x,z:b.z,hx:b.rot===0?1.7:.2,hz:b.rot===0?.2:1.7,barrier:b});
 camera.position.set(0,1.65,7);
 let yaw=0,pitch=0,health=100,score=500,kills=0,wave=1,ammo=12,reserve=60,reloading=false,playing=false,moveX=0,moveY=0,jumpV=0,onGround=true,breakTimer=0,intermission=0,spawnQueue=0,spawnTimer=0,weapon='PISTOLET',damagePower=1,rapidUntil=0,waveInProgress=false;
@@ -136,7 +197,7 @@ function startBreak(){waveInProgress=false;intermission=60;say('ZONE SÉCURISÉE
 function magazineSize(){return weapon==='FUSIL À POMPE'?6:weapon==='PISTOLET'?12:30}function reload(){if(reloading||ammo>=magazineSize()||reserve===0||!playing)return;stopFiring();reloading=true;reloadAnim=1;say('RECHARGEMENT…',1250);setTimeout(()=>{let n=Math.min((weapon==='FUSIL À POMPE'?6:weapon==='PISTOLET'?12:30)-ammo,reserve);ammo+=n;reserve-=n;reloading=false;reloadAnim=0;hud();say('CHARGEUR PRÊT',650)},weapon==='FUSIL À POMPE'?1550:1250)}
 function shoot(){if(!playing||reloading)return;if(ammo<=0){reload();return}ammo--;hud();flash();gunKick=1;const dir=new THREE.Vector3();camera.getWorldDirection(dir);const ray=new THREE.Raycaster(camera.position,dir,0,36);let targets=[];for(const z of zombies)for(const child of z.g.children)if(child.isMesh)targets.push(child);const hits=ray.intersectObjects(targets,false);let end=camera.position.clone().add(dir.clone().multiplyScalar(28));if(hits.length){end=hits[0].point;const target=zombies.find(z=>z.g===hits[0].object.parent||z.g.children.includes(hits[0].object));if(target){target.hp-=damagePower;score+=10;impactBurst(end,0x9fc66c,9);target.g.scale.set(1.08,.94,1.08);setTimeout(()=>{if(target.g.parent)target.g.scale.set(1,1,1)},90);ui('hitmark').style.opacity=1;setTimeout(()=>ui('hitmark').style.opacity=0,100);if(target.hp<=0){scene.remove(target.g);zombies.splice(zombies.indexOf(target),1);kills++;score+=90;hud()}}}tracer(camera.position.clone().add(dir.clone().multiplyScalar(.5)),end);if(ammo===0)reload()}
 function damage(){health=Math.max(0,health-10);hud();if(health<=0){playing=false;say('VOUS ÊTES MORT',0);setTimeout(()=>{ui('start').style.display='flex';ui('play').textContent='RECOMMENCER'},900)}}
-function nearestAction(){let best=null,dist=3.6;const p=camera.position;for(const d of doors)if(!d.open){let n=Math.hypot(p.x-d.x,p.z-d.z);if(n<dist){dist=n;best={type:'door',obj:d}}}
+function nearestAction(){let best=null,dist=3.6;const p=camera.position;for(const d of doors){let n=Math.hypot(p.x-d.x,p.z-d.z);if(n<dist){dist=n;best={type:'door',obj:d}}}for(const b of barriers)if(b.boards<5){let n=Math.hypot(p.x-b.x,p.z-b.z);if(n<dist){dist=n;best={type:'barricade',obj:b}}}
 for(const b of wallGuns){let n=Math.hypot(p.x-b.x,p.z-b.z);if(n<dist){dist=n;best={type:'gun',obj:b}}}
 for(const a of perks){let n=Math.hypot(p.x-a.x,p.z-a.z);if(n<dist){dist=n;best={type:'perk',obj:a}}}return best}
 const wallGuns=[],perks=[];
@@ -144,9 +205,10 @@ function weaponMount(x,z,rot,name,cost,col){let g=new THREE.Group();box(0,1.5,0,
 weaponMount(-29,-4,Math.PI/2,'FUSIL',1200,0x426c8d);weaponMount(-29,4,Math.PI/2,'FUSIL À POMPE',1500,0x80563b);weaponMount(28,5,-Math.PI/2,'MITRAILLETTE',1800,0x536c50);
 function perkMachine(x,z,name,color){let g=new THREE.Group();box(0,1.2,0,.8,2.4,.7,M.dark,g);box(0,2.1,.37,.62,.55,.08,mat(color,.3),g);box(0,.25,.4,.5,.25,.12,M.gold,g);g.position.set(x,0,z);scene.add(g);perks.push({x,z,name,model:g})}
 perkMachine(27,-5,'JUGGERNOG',0x9c2020);perkMachine(20,8,'VITESSE',0x2d9d4c);perkMachine(-22,10,'RECHARGE RAPIDE',0x398ac0);
-function updateActionPrompt(){const a=nearestAction(),prompt=ui('actionPrompt'),btn=ui('use');if(!playing||!a){prompt.hidden=true;btn.textContent='ACTION';return}prompt.hidden=false;if(a.type==='door'){prompt.innerHTML='PORTE : '+a.obj.name+'<small>Approchez-vous et appuyez sur ACTION — '+a.obj.cost+' points</small>';btn.textContent='OUVRIR'}else if(a.type==='gun'){prompt.innerHTML='ARME : '+a.obj.name+'<small>Appuyez sur ACTION — '+a.obj.cost+' points</small>';btn.textContent='ACHETER'}else{prompt.innerHTML='BONUS : '+a.obj.name+'<small>Approchez-vous et appuyez sur ACTION</small>';btn.textContent='ACHETER'}}
+function updateActionPrompt(){const a=nearestAction(),prompt=ui('actionPrompt'),btn=ui('use');if(!playing||!a){prompt.hidden=true;btn.textContent='ACTION';return}prompt.hidden=false;if(a.type==='door'){prompt.innerHTML='PORTE : '+a.obj.name+'<small>'+ (a.obj.open?'Appuyez pour refermer':'Appuyez pour ouvrir — '+a.obj.cost+' points')+'</small>';btn.textContent=a.obj.open?'FERMER':'OUVRIR'}else if(a.type==='barricade'){prompt.innerHTML='BARRICADE : '+a.obj.boards+'/5 planches<small>Appuyez pour remettre une planche</small>';btn.textContent='RÉPARER'}else if(a.type==='gun'){prompt.innerHTML='ARME : '+a.obj.name+'<small>Appuyez sur ACTION — '+a.obj.cost+' points</small>';btn.textContent='ACHETER'}else{prompt.innerHTML='BONUS : '+a.obj.name+'<small>Appuyez sur ACTION</small>';btn.textContent='ACHETER'}}
 function interact(){if(!playing)return;const a=nearestAction();if(!a){say('RIEN À UTILISER ICI',900);return}
-if(a.type==='door'){let d=a.obj;if(score<d.cost){say('IL FAUT '+d.cost+' POINTS');return}score-=d.cost;d.open=true;d.g.visible=false;hud();say(d.name+' DÉBLOQUÉE');return}
+if(a.type==='door'){let d=a.obj;if(d.open){const inside=d.axis==='x'?Math.abs(camera.position.x-d.x)<.78&&Math.abs(camera.position.z-d.z)<2.55:Math.abs(camera.position.z-d.z)<.78&&Math.abs(camera.position.x-d.x)<2.55;if(inside){say('RECULEZ AVANT DE REFERMER',1200);return}d.open=false;say(d.name+' REFERMÉE');return}if(score<d.cost){say('IL FAUT '+d.cost+' POINTS');return}score-=d.cost;d.open=true;hud();say(d.name+' OUVERTE');return}
+if(a.type==='barricade'){setBarrierBoards(a.obj,a.obj.boards+1);say('BARRICADE RENFORCÉE');return}
 if(a.type==='gun'){let b=a.obj;if(score<b.cost){say('IL FAUT '+b.cost+' POINTS');return}score-=b.cost;weapon=b.name;ammo=weapon==='FUSIL À POMPE'?6:30;reserve=weapon==='FUSIL À POMPE'?30:90;damagePower=weapon==='FUSIL À POMPE'?3:2;hud();say(weapon+' ACHETÉ');return}
 if(a.type==='perk'){let p=a.obj;if(p.name==='JUGGERNOG'){if(health>=200){say('VIE DÉJÀ AU MAXIMUM');return}if(score<2500){say('JUGGERNOG : 2500 POINTS');return}score-=2500;health=200}else if(p.name==='VITESSE'){if(score<2000){say('VITESSE : 2000 POINTS');return}score-=2000;rapidUntil=performance.now()+999999}else{if(score<1500){say('RECHARGE RAPIDE : 1500 POINTS');return}score-=1500}hud();say(p.name+' ACTIVÉ');}}
 function jump(){if(playing&&onGround){jumpV=5.8;onGround=false}}
@@ -167,11 +229,11 @@ const zl=ui('zoneLabel');if(zl.dataset.zone!==zone){zl.dataset.zone=zone;zl.inne
 updateActionPrompt();
 if(!onGround||jumpV>0){camera.position.y+=jumpV*dt;jumpV-=15*dt;if(camera.position.y<=1.65){camera.position.y=1.65;jumpV=0;onGround=true}}
 camera.rotation.set(pitch,yaw,0);
-for(const z of [...zombies]){let dx=camera.position.x-z.g.position.x,dz=camera.position.z-z.g.position.z,d=Math.hypot(dx,dz);z.phase+=dt*7;z.g.position.y=Math.max(0,Math.sin(z.phase)*.055);z.g.rotation.z=Math.sin(z.phase*.5)*.035;if(z.limbs){z.limbs[0].rotation.z=-.52+Math.sin(z.phase)*.24;z.limbs[1].rotation.z=.62-Math.sin(z.phase)*.24;z.limbs[2].rotation.z=Math.sin(z.phase)*.28;z.limbs[3].rotation.z=-Math.sin(z.phase)*.28;}if(z.climbing&&d>4.5){let tx=z.bar.x,tz=z.bar.z;z.g.position.x+=(tx-z.g.position.x)*dt*.7;z.g.position.z+=(tz-z.g.position.z)*dt*.7;if(Math.hypot(z.g.position.x-tx,z.g.position.z-tz)<.7){z.climbing=false;z.bar.boards=Math.max(0,z.bar.boards-1);if(z.bar.boards===0)for(let child of z.bar.g.children)child.visible=false}}
+for(const z of [...zombies]){let dx=camera.position.x-z.g.position.x,dz=camera.position.z-z.g.position.z,d=Math.hypot(dx,dz);z.phase+=dt*7;z.g.position.y=Math.max(0,Math.sin(z.phase)*.055);z.g.rotation.z=Math.sin(z.phase*.5)*.035;if(z.limbs){z.limbs[0].rotation.z=-.52+Math.sin(z.phase)*.24;z.limbs[1].rotation.z=.62-Math.sin(z.phase)*.24;z.limbs[2].rotation.z=Math.sin(z.phase)*.28;z.limbs[3].rotation.z=-Math.sin(z.phase)*.28;}if(z.climbing&&d>4.5){let tx=z.bar.x,tz=z.bar.z;z.g.position.x+=(tx-z.g.position.x)*dt*.7;z.g.position.z+=(tz-z.g.position.z)*dt*.7;if(Math.hypot(z.g.position.x-tx,z.g.position.z-tz)<.7){z.climbing=false;setBarrierBoards(z.bar,z.bar.boards-1)}}
 else if(d>1.25){z.g.position.x+=dx/d*z.speed*dt;z.g.position.z+=dz/d*z.speed*dt;z.g.lookAt(camera.position.x,0,camera.position.z)}else{z.hit+=dt;if(z.hit>1.15){z.hit=0;damage()}}}
 if(waveInProgress&&spawnQueue===0&&zombies.length===0)startBreak();
 }
-for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;a.p.position.addScaledVector(a.v,dt);a.v.y-=.55*dt;a.p.rotation.z+=a.spin*dt;a.p.material.opacity=Math.max(0,Math.min(.8,a.life));if(a.life<=0){scene.remove(a.p);a.p.geometry.dispose();particles.splice(i,1)}}for(let i=tracers.length-1;i>=0;i--){tracers[i].life-=dt;if(tracers[i].life<=0){scene.remove(tracers[i].line);tracers.splice(i,1)}}
+for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;a.p.position.addScaledVector(a.v,dt);a.v.y-=.55*dt;a.p.rotation.z+=a.spin*dt;a.p.material.opacity=Math.max(0,Math.min(.8,a.life));if(a.life<=0){scene.remove(a.p);a.p.geometry.dispose();particles.splice(i,1)}}for(const d of doors)for(const leaf of d.leaves){const target=leaf.side*(d.open?1.18:0);leaf.group.rotation.y=THREE.MathUtils.damp(leaf.group.rotation.y,target,7,dt)}for(let i=tracers.length-1;i>=0;i--){tracers[i].life-=dt;if(tracers[i].life<=0){scene.remove(tracers[i].line);tracers.splice(i,1)}}
 // Animation arcade : balancement, pas, recul et douilles éjectées.
 if(playing){const moving=Math.hypot(moveX,moveY)>.12&&!reloading;if(moving){walkClock+=dt*(Math.hypot(moveX,moveY)>0.8?13:9);stepClock-=dt;if(stepClock<=0){stepClock=.34;const side=new THREE.Vector3((Math.random()-.5)*.24,0,.25).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);burstDust(camera.position.x+side.x,camera.position.z+side.z,3)}}else{walkClock*=Math.max(0,1-dt*5);stepClock=0}const bob=moving?Math.sin(walkClock)*.035:0;if(onGround)camera.position.y+=(1.65+bob-camera.position.y)*Math.min(1,dt*12);gunKick=Math.max(0,gunKick-dt*7);gun.position.set(moving?Math.sin(walkClock*.5)*.018:0,-.02+bob*.7+gunKick*.045,-gunKick*.12);gun.rotation.x=reloadAnim?-.9*reloadAnim:gunKick*.12;gun.rotation.z=reloadAnim?.45*reloadAnim:(moving?Math.sin(walkClock*.5)*.035:0)}
 for(let i=shells.length-1;i>=0;i--){const s=shells[i];s.life-=dt;s.v.y-=5*dt;s.mesh.position.addScaledVector(s.v,dt);s.mesh.rotation.x+=dt*9;s.mesh.rotation.z+=dt*7;if(s.mesh.position.y<.08){s.mesh.position.y=.08;s.v.y=Math.abs(s.v.y)*.24;s.v.x*=.55;s.v.z*=.55}if(s.life<=0){scene.remove(s.mesh);s.mesh.geometry.dispose();shells.splice(i,1)}}
