@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#11151b">
+<title>Cartoon Zombie — Survival</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#11151b;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 2px 4px #000}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:#101820c9;border:1px solid #ffffff25;border-radius:12px;padding:8px 12px;font-weight:800;letter-spacing:.04em}.panel small{display:block;font-size:10px;color:#aab8c5;font-weight:600}.bottom{display:flex;justify-content:space-between;align-items:end}.cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}.cross:before,.cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}.cross:before{width:2px;height:18px;left:8px}.cross:after{height:2px;width:18px;top:8px}
+#message{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-weight:900;font-size:clamp(20px,5vw,34px);text-align:center;white-space:nowrap;color:#ffd45a}
+#start{position:fixed;inset:0;background:linear-gradient(#0b1018dd,#0b1018ee);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5}
+.card{max-width:440px;background:#1a2530;border:1px solid #ffffff25;border-radius:22px;padding:28px;box-shadow:0 18px 60px #0009}.card h1{font-size:clamp(30px,8vw,48px);line-height:1;margin:0 0 8px;color:#ffc64a}.card p{color:#c3ced8;line-height:1.5}.btn{border:0;border-radius:12px;background:#e8a92f;color:#1b1710;font-size:18px;font-weight:900;padding:14px 28px;margin-top:12px}
+#controls{position:fixed;inset:0;pointer-events:none}.stick{position:absolute;left:24px;bottom:32px;width:116px;height:116px;border-radius:50%;border:2px solid #ffffff66;background:#ffffff16;pointer-events:auto;touch-action:none}.nub{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:#ffffff88;transform:translate(-50%,-50%);border:2px solid #fff}
+.actions{position:absolute;right:18px;bottom:30px;display:flex;gap:12px;align-items:end;pointer-events:auto}.action{width:68px;height:68px;border-radius:50%;border:2px solid #ffffff88;background:#b83225dd;color:white;font-weight:900;font-size:13px;touch-action:none}.action.secondary{width:54px;height:54px;background:#273746dd;font-size:11px}
+#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:10px;color:#dce4ecaa;white-space:nowrap}
+@media(min-width:800px){.stick{left:40px;bottom:40px}.actions{right:40px;bottom:40px}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="top">
+  <div class="panel"><small>MANCHE</small><span id="wave">1</span></div>
+  <div class="panel"><small>ÉLIMINATIONS</small><span id="kills">0</span></div>
+  <div class="panel"><small>POINTS</small><span id="score">500</span></div>
+  <div class="panel"><small>VIE</small><span id="health">100</span></div>
+ </div>
+ <div class="cross"></div><div id="message"></div>
+ <div class="bottom"><div class="panel"><small>MUNITIONS</small><span id="ammo">12 / 60</span></div><div class="panel"><small>ARME</small>PISTOLET</div></div>
+</div>
+<div id="controls">
+ <div class="stick" id="stick"><div class="nub" id="nub"></div></div>
+ <div class="actions"><button class="action secondary" id="reload">RECHARGE</button><button class="action" id="shoot">TIR</button></div>
+ <div id="hint">Joystick gauche : avancer • Glisser à droite : regarder</div>
+</div>
+<div id="start"><div class="card"><h1>CARTOON<br>ZOMBIE</h1><p>Survis aux vagues dans un vieux théâtre abandonné. Vise la tête, économise tes munitions et ne les laisse pas t'approcher.</p><p><b>Commandes :</b> joystick pour bouger, glisse ton doigt sur la partie droite pour regarder, bouton TIR pour éliminer les zombies.</p><button class="btn" id="play">JOUER</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8996a1);scene.fog=new THREE.Fog(0x8996a1,18,55);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.rotation.order='YXZ';
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x51402c,2));
+const sun=new THREE.DirectionalLight(0xffe0ad,2.1);sun.position.set(-7,13,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const floorMat=mat(0x62584b),wallMat=mat(0x88715d),dark=mat(0x282b30),red=mat(0x8e302b),gold=mat(0xd49b39),wood=mat(0x60432f);
+function cube(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+cube(0,-.18,0,38,.35,38,floorMat);
+cube(0,4,-18,38,8,.6,wallMat);cube(-18,4,0,.6,8,38,wallMat);cube(18,4,0,.6,8,38,wallMat);cube(0,4,18,38,8,.6,wallMat);
+cube(0,7,-17.6,20,.4,.7,dark);cube(0,1.3,-17.55,13,2.6,.3,red);
+for(let x=-7;x<=7;x+=2.8){cube(x,3,-17.5,.18,2.8,.18,gold)}
+// scène, sièges et piliers
+cube(0,.35,-11,11,.7,3,wood);cube(0,.8,-12.3,11,.3,.3,gold);
+for(let z=-7;z<12;z+=3.5){for(let x of [-12,-8,8,12]){cube(x,1.2,z,1.4,2.4,1.4,red);cube(x,2.5,z,1.6,.25,1.6,gold)}}
+for(let z=-5;z<12;z+=2.5){for(let x of [-5,5]){cube(x,.55,z,3,1.1,.7,wood);cube(x,1.2,z,3,.18,.75,red)}}
+for(let i=0;i<18;i++){let x=(Math.random()-.5)*30,z=(Math.random()-.5)*28;let p=cube(x,.15,z,.3,.3,.3,dark);p.rotation.y=Math.random()*3}
+camera.position.set(0,1.65,7);
+let yaw=0,pitch=0,health=100,score=500,kills=0,wave=1,ammo=12,reserve=60,reloading=false,playing=false,spawnLeft=5;
+const zombies=[];const ui=id=>document.getElementById(id);function hud(){ui('wave').textContent=wave;ui('kills').textContent=kills;ui('score').textContent=score;ui('health').textContent=health;ui('ammo').textContent=ammo+' / '+reserve}
+function zombie(){
+ const g=new THREE.Group();const skin=mat(0x72a66a),shirt=mat([0x647e9c,0x9b6249,0x77705a][Math.floor(Math.random()*3)]),pants=mat(0x303b4b),eye=mat(0x211c18);
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.65,.85,.38),shirt);torso.position.y=1.05;torso.castShadow=true;g.add(torso);
+ const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.44),skin);head.position.y=1.72;head.castShadow=true;g.add(head);
+ for(let x of [-.12,.12]){let e=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.04),eye);e.position.set(x,1.78,-.23);g.add(e)}
+ for(let x of [-.2,.2]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.22,.65,.25),pants);leg.position.set(x,.34,0);g.add(leg);let arm=new THREE.Mesh(new THREE.BoxGeometry(.2,.7,.22),skin);arm.position.set(x*2,1.03,-.02);arm.rotation.z=x<0?-.2:.2;g.add(arm)}
+ let a=Math.random()*Math.PI*2,r=14+Math.random()*3;g.position.set(Math.sin(a)*r,0,Math.cos(a)*r);scene.add(g);zombies.push({g,hp:3,speed:1+Math.random()*.25,hit:0});
+}
+function spawnWave(){spawnLeft=wave*5;for(let i=0;i<Math.min(spawnLeft,10);i++)setTimeout(()=>{if(playing)zombie()},i*750);ui('message').textContent='MANCHE '+wave;setTimeout(()=>ui('message').textContent='',1700)}
+function reload(){if(reloading||ammo===12||reserve===0||!playing)return;reloading=true;ui('message').textContent='RECHARGEMENT';setTimeout(()=>{let n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n;reloading=false;ui('message').textContent='';hud()},1250)}
+function shoot(){if(!playing||reloading)return;if(ammo<=0){reload();return}ammo--;hud();const dir=new THREE.Vector3();camera.getWorldDirection(dir);const ray=new THREE.Raycaster(camera.position,dir,0,28);let candidates=[];for(const z of zombies){for(const child of z.g.children){if(child.isMesh)candidates.push(child)}}const hits=ray.intersectObjects(candidates,false);if(hits.length){const target=zombies.find(z=>z.g===hits[0].object.parent||z.g.children.includes(hits[0].object));if(target){target.hp--;score+=10;if(target.hp<=0){scene.remove(target.g);zombies.splice(zombies.indexOf(target),1);kills++;score+=90;hud()}}}if(ammo===0)reload()}
+function damage(){health=Math.max(0,health-10);hud();if(health<=0){playing=false;ui('message').textContent='VOUS ÊTES MORT';setTimeout(()=>{ui('start').style.display='flex';ui('play').textContent='RECOMMENCER'},900)}}
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(playing){let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,moveY*5*dt);camera.position.addScaledVector(right,moveX*5*dt);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15,15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-15,15);camera.rotation.set(pitch,yaw,0);
+ for(const z of [...zombies]){let dx=camera.position.x-z.g.position.x,dz=camera.position.z-z.g.position.z,d=Math.hypot(dx,dz);if(d>1.25){z.g.position.x+=dx/d*z.speed*dt;z.g.position.z+=dz/d*z.speed*dt;z.g.lookAt(camera.position.x,0,camera.position.z)}else{z.hit+=dt;if(z.hit>1.1){z.hit=0;damage()}}}
+ if(zombies.length===0&&spawnLeft===0){wave++;spawnWave()}
+ }renderer.render(scene,camera)}loop();
+let moveX=0,moveY=0;const stick=ui('stick'),nub=ui('nub');let stickId=null;
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);updateStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e)});function updateStick(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),len=Math.hypot(x,y),k=Math.min(1,48/(len||1));moveX=x/48*k;moveY=-y/48*k;nub.style.left=(50+moveX*42)+'%';nub.style.top=(50-moveY*42)+'%'}function resetStick(){stickId=null;moveX=moveY=0;nub.style.left='50%';nub.style.top='50%'}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+let lookId=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.42)return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId)});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookId||!playing)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch=THREE.MathUtils.clamp(pitch-dy*.004,-1.25,1.25)});renderer.domElement.addEventListener('pointerup',()=>lookId=null);renderer.domElement.addEventListener('pointercancel',()=>lookId=null);
+ui('shoot').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});ui('reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+ui('play').addEventListener('click',()=>{health=100;score=500;kills=0;wave=1;ammo=12;reserve=60;for(const z of zombies)scene.remove(z.g);zombies.length=0;camera.position.set(0,1.65,7);yaw=0;pitch=0;playing=true;ui('start').style.display='none';hud();spawnWave()});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+hud();
+</script>
+</body></html>
