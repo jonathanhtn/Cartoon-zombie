@@ -17,8 +17,9 @@ body:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;backg
 <script>
 window.__gameBooted=false;window.__startQueued=false;
 document.getElementById('play').addEventListener('click',()=>{if(window.__startGame){window.__startGame()}else{window.__startQueued=true;document.getElementById('play').textContent='CHARGEMENT…'}});
-window.addEventListener('error',e=>{if(!window.__gameBooted){let p=document.getElementById('bootError');if(!p){p=document.createElement('p');p.id='bootError';p.style.cssText='color:#ffb4a8;font-size:12px;font-weight:800';document.querySelector('.card').appendChild(p)}p.textContent='Erreur de démarrage : '+(e.message||'moteur 3D indisponible')+'. Rechargez la page.'}});
-window.addEventListener('unhandledrejection',e=>{if(!window.__gameBooted){let p=document.getElementById('bootError');if(!p){p=document.createElement('p');p.id='bootError';p.style.cssText='color:#ffb4a8;font-size:12px;font-weight:800';document.querySelector('.card').appendChild(p)}p.textContent='Erreur de chargement du moteur 3D. Vérifiez la connexion puis rechargez.'}});
+function showBootError(message,stack=''){if(window.__gameBooted)return;let p=document.getElementById('bootError');if(!p){p=document.createElement('pre');p.id='bootError';p.style.cssText='color:#ffb4a8;font-size:11px;font-weight:800;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;text-align:left';document.querySelector('.card').appendChild(p)}p.textContent='ERREUR : '+message+'\\n'+String(stack||'').split('\\n').slice(0,7).join('\\n')+'\\nDiagnostic à transmettre.'}
+window.addEventListener('error',e=>showBootError(e.message||'moteur 3D indisponible',e.error&&e.error.stack));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;showBootError(r&&r.message||String(r||'chargement du moteur 3D'),r&&r.stack)});
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
