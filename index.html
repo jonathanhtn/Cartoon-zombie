@@ -28,11 +28,11 @@ function floor(x,z,w,d,m){box(x,-.22,z,w,.4,d,m)}
 floor(0,0,30,30,M.floor);floor(-23,0,16,30,M.wood);floor(23,0,16,30,M.concrete);floor(0,29,30,28,M.outside);
 function wall(x,z,w,h,d,m=M.wall){return box(x,h/2,z,w,h,d,m)}
 // Enveloppe avec accès contrôlables
-wall(0,-15,30,8,.7);wall(-15,0,.7,8,30);wall(15,0,.7,8,30);
+wall(0,-15,30,8,.7);wall(-15,-9,.7,8,12);wall(-15,9,.7,8,12);wall(15,-9,.7,8,12);wall(15,9,.7,8,12);wall(-8,15,12,8,.7);wall(8,15,12,8,.7);
 wall(-23,-15,16,8,.7,M.plaster);wall(-23,15,16,8,.7,M.plaster);wall(-31,0,.7,8,30,M.plaster);
 wall(23,-15,16,8,.7,M.concrete);wall(23,15,16,8,.7,M.concrete);wall(31,0,.7,8,30,M.concrete);
 // Cloisons avec ouvertures centrales (portes)
-wall(-15,0,0.7,8,30,M.plaster); // repère structurel décoratif supprimé sous ouverture
+// Les ouvertures centrales restent libres pour les portes interactives.
 // ouvertures latérales vers salles: deux panneaux de porte coulissants
 const doors=[];
 function door(name,x,z,axis,cost){const g=new THREE.Group();if(axis==='x'){box(0,2,0,.45,4,5.6,M.wood,g);box(0,3.8,0,.55,.18,5.8,M.gold,g)}else{box(0,2,0,5.6,4,.45,M.wood,g);box(0,3.8,0,5.8,.18,.55,M.gold,g)}g.position.set(x,0,z);scene.add(g);doors.push({name,g,x,z,axis,cost,open:false});return g}
