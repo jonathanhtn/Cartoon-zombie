@@ -169,15 +169,15 @@ function makeZombie(bar){
  // Joues creusées, nez cassé, yeux lumineux et sourcils froncés
  for(const x of [-.145,.145]){
   const socket=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),wound);socket.position.set(x,1.86,-.286);g.add(socket);
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.064,12,10),mat(0xe8dca9,.3));eye.position.set(x,1.865,-.345);g.add(eye);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.066,12,10),new THREE.MeshStandardMaterial({color:0xffb4a0,emissive:0xd52212,emissiveIntensity:1.6,roughness:.22}));eye.position.set(x,1.865,-.347);g.add(eye);const lowerLid=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,5,12),wound);lowerLid.position.set(x,1.84,-.35);g.add(lowerLid);
   const pupil=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),mat(0x170f0d,.2));pupil.position.set(x*.92,1.86,-.397);g.add(pupil);
   const brow=capsule(.045,.15,mat(0x39402c),g,x,1.99,-.29,x<0?-.3:.3);
   brow.scale.set(1,.72,1);
  }
  const nose=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),skin);nose.scale.set(.75,1,.75);nose.position.set(.015,1.76,-.34);g.add(nose);
- const mouth=new THREE.Mesh(new THREE.SphereGeometry(.15,14,8),wound);mouth.scale.set(1,.48,.42);mouth.position.set(.02,1.64,-.315);g.add(mouth);
- for(let i=0;i<5;i++){const tooth=new THREE.Mesh(new THREE.ConeGeometry(.025,.075,5),bone);tooth.position.set(-.105+i*.052,1.68+(i%2)*.018,-.378);tooth.rotation.x=Math.PI;g.add(tooth)}
- const scar=new THREE.Mesh(new THREE.TorusGeometry(.09,.018,5,12),wound);scar.position.set(-.19,1.91,-.27);scar.rotation.z=.6;g.add(scar);
+ const mouth=new THREE.Mesh(new THREE.SphereGeometry(.17,14,8),mat(0x170b0b,.95));mouth.scale.set(1,.72,.48);mouth.position.set(.02,1.625,-.326);g.add(mouth);const jaw=new THREE.Mesh(new THREE.SphereGeometry(.145,12,9),wound);jaw.scale.set(1,.43,.48);jaw.position.set(.02,1.53,-.30);g.add(jaw);
+ for(let i=0;i<7;i++){const tooth=new THREE.Mesh(new THREE.ConeGeometry(.026,.09,5),bone);tooth.position.set(-.13+i*.043,1.68+(i%2)*.02,-.389);tooth.rotation.x=Math.PI;g.add(tooth)}for(let i=0;i<5;i++){const tooth=new THREE.Mesh(new THREE.ConeGeometry(.021,.07,5),bone);tooth.position.set(-.105+i*.052,1.56,-.39);g.add(tooth)}
+ const scar=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,5,12),wound);scar.position.set(-.19,1.91,-.27);scar.rotation.z=.6;g.add(scar);for(let i=0;i<3;i++){const cut=new THREE.Mesh(new THREE.BoxGeometry(.025,.18,.018),wound);cut.position.set(.23+i*.025,1.78-i*.09,-.275);cut.rotation.z=-.35;g.add(cut)}const earL=new THREE.Mesh(new THREE.SphereGeometry(.085,9,7),wound);earL.position.set(-.29,1.82,-.015);earL.scale.set(.55,1,.55);g.add(earL);const earR=earL.clone();earR.position.x=.32;g.add(earR);
  // Bras décharnés, mains griffues et jambes dépareillées
  const leftArm=capsule(.105,.47,skin,g,-.48,1.04,0,-.52),rightArm=capsule(.105,.5,skin,g,.48,1.02,0,.62);
  for(const x of [-.61,.61]){
@@ -187,7 +187,7 @@ function makeZombie(bar){
  const leftLeg=capsule(.13,.36,pants,g,-.19,.39,0,-.08),rightLeg=capsule(.13,.34,pants,g,.2,.39,0,.12);
  for(const x of [-.2,.21]){const foot=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),shoe);foot.scale.set(1,.55,1.5);foot.position.set(x,.12,-.1);g.add(foot)}
  // Déchirures, côtes visibles, taches et mèches en pointes
- for(let i=0;i<3;i++){const rib=capsule(.018,.19,bone,g,-.22+i*.07,.95,-.225,.25);rib.rotation.z=.2}
+ for(let i=0;i<4;i++){const rib=capsule(.022,.24,bone,g,-.22+i*.105,.99,-.235,.25);rib.rotation.z=.2}for(let i=0;i<4;i++){const rag=new THREE.Mesh(new THREE.ConeGeometry(.09,.27,5),shirt);rag.position.set((Math.random()-.5)*.58,.82+Math.random()*.52,-.18);rag.rotation.z=(Math.random()-.5)*1.4;g.add(rag)}
  for(let i=0;i<4;i++){const stain=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.025,7,6),wound);stain.position.set((Math.random()-.5)*.38,.85+Math.random()*.5,-.23);stain.scale.set(1,.55,.3);g.add(stain)}
  for(let i=0;i<5;i++){const hair=new THREE.Mesh(new THREE.ConeGeometry(.09,.22,6),mat(0x302b26));hair.position.set((Math.random()-.5)*.42,2.13,-.01+(Math.random()-.5)*.15);hair.rotation.z=(Math.random()-.5)*.7;g.add(hair)}
  g.position.set(bar.x+(Math.random()-.5)*1.8,0,bar.z+(Math.random()-.5)*1.4);scene.add(g);
@@ -201,7 +201,26 @@ function nearestAction(){let best=null,dist=3.6;const p=camera.position;for(cons
 for(const b of wallGuns){let n=Math.hypot(p.x-b.x,p.z-b.z);if(n<dist){dist=n;best={type:'gun',obj:b}}}
 for(const a of perks){let n=Math.hypot(p.x-a.x,p.z-a.z);if(n<dist){dist=n;best={type:'perk',obj:a}}}return best}
 const wallGuns=[],perks=[];
-function weaponMount(x,z,rot,name,cost,col){let g=new THREE.Group();box(0,1.5,0,.9,.16,.28,M.metal,g);let w=box(0,1.9,0,.17,.16,.9,mat(col,.45,.5),g);w.rotation.x=.15;box(0,2.1,-.28,.35,.08,.12,M.gold,g);g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);wallGuns.push({x,z,name,cost,model:g,col});}
+function weaponMount(x,z,rot,name,cost,col){
+ const g=new THREE.Group(),paint=mat(col,.38,.55),black=mat(0x171b1e,.32,.72),shadow=mat(0x080b0e,.98,0);
+ box(0,1.95,.28,1.72,2.65,.18,M.dark,g);box(0,1.95,.17,1.56,2.48,.055,M.metal,g);
+ box(0,3.02,.12,1.52,.045,.045,M.gold,g);box(0,.88,.12,1.52,.045,.045,M.gold,g);
+ for(const xx of [-.72,.72])for(const yy of [.82,3.08]){const riv=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),M.gold);riv.position.set(xx,yy,.075);g.add(riv)}
+ // Silhouette sombre en fond : emplacement de râtelier immédiatement identifiable.
+ const sil=new THREE.Group();sil.position.z=.035;g.add(sil);
+ box(0,1.93,-.02,.13,.12,1.32,shadow,sil);box(0,1.84,-.02,.19,.25,.42,shadow,sil);box(0,1.73,.42,.18,.38,.42,shadow,sil);box(0,2.01,-.53,.22,.12,.38,shadow,sil);
+ if(name==='FUSIL À POMPE'){
+  box(0,1.93,-.42,.16,.17,.55,paint,g);box(0,1.94,.27,.12,.12,1.0,black,g);box(0,1.84,.48,.18,.25,.42,mat(0x65432d,.8),g);box(0,1.79,-.08,.22,.12,.35,mat(0x65432d,.8),g);box(0,1.78,.12,.2,.1,.4,paint,g);
+ }else if(name==='MITRAILLETTE'){
+  box(0,1.94,-.35,.17,.18,.48,paint,g);box(0,1.95,.22,.13,.13,.82,black,g);box(0,1.78,-.02,.12,.32,.25,black,g);box(0,1.72,.08,.11,.24,.13,paint,g);box(0,1.81,-.55,.14,.12,.3,mat(0x292d30,.7),g);
+ }else{
+  box(0,1.94,-.36,.18,.19,.55,paint,g);box(0,1.95,.22,.12,.12,1.05,black,g);box(0,1.79,-.08,.14,.28,.3,mat(0x65432d,.8),g);box(0,1.78,.12,.13,.25,.25,black,g);box(0,2.08,.06,.12,.07,.35,M.gold,g);
+ }
+ const guard=new THREE.Mesh(new THREE.TorusGeometry(.105,.022,6,12),M.gold);guard.position.set(0,1.79,.02);guard.rotation.x=Math.PI/2;g.add(guard);
+ box(0,2.08,.55,.16,.07,.12,black,g);box(0,1.96,.72,.19,.08,.12,M.metal,g);
+ const plaque=new THREE.Mesh(new THREE.MeshBasicMaterial({map:signTexture(name,cost+' POINTS','#d6a64d')}),new THREE.PlaneGeometry(1.38,.43));plaque.position.set(0,.48,.035);g.add(plaque);
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);wallGuns.push({x,z,name,cost,model:g,col});
+}
 weaponMount(-29,-4,Math.PI/2,'FUSIL',1200,0x426c8d);weaponMount(-29,4,Math.PI/2,'FUSIL À POMPE',1500,0x80563b);weaponMount(28,5,-Math.PI/2,'MITRAILLETTE',1800,0x536c50);
 function perkMachine(x,z,name,color){let g=new THREE.Group();box(0,1.2,0,.8,2.4,.7,M.dark,g);box(0,2.1,.37,.62,.55,.08,mat(color,.3),g);box(0,.25,.4,.5,.25,.12,M.gold,g);g.position.set(x,0,z);scene.add(g);perks.push({x,z,name,model:g})}
 perkMachine(27,-5,'JUGGERNOG',0x9c2020);perkMachine(20,8,'VITESSE',0x2d9d4c);perkMachine(-22,10,'RECHARGE RAPIDE',0x398ac0);
@@ -230,7 +249,7 @@ updateActionPrompt();
 if(!onGround||jumpV>0){camera.position.y+=jumpV*dt;jumpV-=15*dt;if(camera.position.y<=1.65){camera.position.y=1.65;jumpV=0;onGround=true}}
 camera.rotation.set(pitch,yaw,0);
 for(const z of [...zombies]){let dx=camera.position.x-z.g.position.x,dz=camera.position.z-z.g.position.z,d=Math.hypot(dx,dz);z.phase+=dt*7;z.g.position.y=Math.max(0,Math.sin(z.phase)*.055);z.g.rotation.z=Math.sin(z.phase*.5)*.035;if(z.limbs){z.limbs[0].rotation.z=-.52+Math.sin(z.phase)*.24;z.limbs[1].rotation.z=.62-Math.sin(z.phase)*.24;z.limbs[2].rotation.z=Math.sin(z.phase)*.28;z.limbs[3].rotation.z=-Math.sin(z.phase)*.28;}if(z.climbing&&d>4.5){let tx=z.bar.x,tz=z.bar.z;z.g.position.x+=(tx-z.g.position.x)*dt*.7;z.g.position.z+=(tz-z.g.position.z)*dt*.7;if(Math.hypot(z.g.position.x-tx,z.g.position.z-tz)<.7){z.climbing=false;setBarrierBoards(z.bar,z.bar.boards-1)}}
-else if(d>1.25){z.g.position.x+=dx/d*z.speed*dt;z.g.position.z+=dz/d*z.speed*dt;z.g.lookAt(camera.position.x,0,camera.position.z)}else{z.hit+=dt;if(z.hit>1.15){z.hit=0;damage()}}}
+else if(d>1.25){z.g.position.x+=dx/d*z.speed*dt;z.g.position.z+=dz/d*z.speed*dt;z.g.lookAt(camera.position.x,0,camera.position.z);z.g.rotation.y+=Math.PI}else{z.hit+=dt;if(z.hit>1.15){z.hit=0;damage()}}}
 if(waveInProgress&&spawnQueue===0&&zombies.length===0)startBreak();
 }
 for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;a.p.position.addScaledVector(a.v,dt);a.v.y-=.55*dt;a.p.rotation.z+=a.spin*dt;a.p.material.opacity=Math.max(0,Math.min(.8,a.life));if(a.life<=0){scene.remove(a.p);a.p.geometry.dispose();particles.splice(i,1)}}for(const d of doors)for(const leaf of d.leaves){const target=leaf.side*(d.open?1.18:0);leaf.group.rotation.y=THREE.MathUtils.damp(leaf.group.rotation.y,target,7,dt)}for(let i=tracers.length-1;i>=0;i--){tracers[i].life-=dt;if(tracers[i].life<=0){scene.remove(tracers[i].line);tracers.splice(i,1)}}
