@@ -225,7 +225,7 @@ function weaponMount(x,z,rot,name,cost,col){
  }
  const guard=new THREE.Mesh(new THREE.TorusGeometry(.105,.022,6,12),M.gold);guard.position.set(0,1.79,.02);guard.rotation.x=Math.PI/2;g.add(guard);
  box(0,2.08,.55,.16,.07,.12,black,g);box(0,1.96,.72,.19,.08,.12,M.metal,g);
- const plaque=new THREE.Mesh(new THREE.MeshBasicMaterial({map:signTexture(name,cost+' POINTS','#d6a64d')}),new THREE.PlaneGeometry(1.38,.43));plaque.position.set(0,.48,.035);g.add(plaque);
+ const plaque=new THREE.Mesh(new THREE.PlaneGeometry(1.38,.43),new THREE.MeshBasicMaterial({map:signTexture(name,cost+' POINTS','#d6a64d'),side:THREE.DoubleSide}));plaque.position.set(0,.48,.035);g.add(plaque);
  g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);wallGuns.push({x,z,name,cost,model:g,col});
 }
 weaponMount(-29,-4,Math.PI/2,'FUSIL',1200,0x426c8d);weaponMount(-29,4,Math.PI/2,'FUSIL À POMPE',1500,0x80563b);weaponMount(28,5,-Math.PI/2,'MITRAILLETTE',1800,0x536c50);
