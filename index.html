@@ -67,7 +67,20 @@ for(let z=18;z<42;z+=4){box(0,.035,z, .16,.035,1.5,mat(0xb7a47a))}
 box(0,2.1,42,8,4,.35,M.metal);box(0,4.25,42,8.4,.22,.55,M.gold);sign(0,5.1,41.78,'SORTIE','RUE — ZONE INFECTÉE','#d65d49',0);
 for(let i=0;i<55;i++){let x=(Math.random()-.5)*27,z=17+Math.random()*24;let tuft=box(x,.02,z,.18,.08,.6,mat(0x536b42));tuft.rotation.y=Math.random()*3}
 for(let x=-14;x<=14;x+=4){box(x,1.4,42,3,2.8,.25,M.metal);box(x,2.9,42,3,.15,.3,M.gold)}
+
 box(8,.8,30,5,1.2,2.3,M.dark);box(8,1.45,30,3.6,.3,1.8,M.blue);
+// Accessoires arrondis pour casser les silhouettes cubiques : fûts, pneus, tuyauterie et gravats.
+function barrel(x,z,tint=0x46535a){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.CylinderGeometry(.39,.43,.92,18,1),mat(tint,.72,.28));body.position.y=.48;body.castShadow=true;body.receiveShadow=true;g.add(body);for(const y of [.2,.72]){const hoop=new THREE.Mesh(new THREE.TorusGeometry(.405,.035,7,20),M.metal);hoop.rotation.x=Math.PI/2;hoop.position.y=y;g.add(hoop)}const lid=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.045,18),M.metal);lid.position.y=.95;g.add(lid);g.position.set(x,0,z);scene.add(g);solidBoxes.push({x,z,hx:.49,hz:.49});return g}
+barrel(-27,-5,0x59645b);barrel(-25,7,0x76513a);barrel(-10,34,0x52636b);barrel(12,37,0x6a5943);
+function pipe(points,r=.085,colour=0x59666a){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(18,points.length*8),r,8,false),mat(colour,.38,.72));mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh}
+pipe([[17,4,-13],[17,4,-9],[18,4,-8],[18,4,10],[20,4,12]],.12,0x718087);
+pipe([[29,5,-12],[27,5,-12],[27,5,-9],[27,5,10]],.09,0x9a7849);
+pipe([[-29,3,-12],[-27,3,-12],[-27,3,-8],[-24,3,-8]],.075,0x718087);
+// Gravats irréguliers et pneus usés, avec ombres de contact
+for(let i=0;i<18;i++){const x=(Math.random()-.5)*25,z=18+Math.random()*22,rr=.12+Math.random()*.22;const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(rr,1),mat(i%2?0x77746b:0x5c5b55,.96));rubble.position.set(x,rr*.45,z);rubble.rotation.set(Math.random(),Math.random(),Math.random());rubble.castShadow=true;rubble.receiveShadow=true;scene.add(rubble);rockSolids.push({x,z,r:rr*.8})}
+function tire(x,z){const t=new THREE.Mesh(new THREE.TorusGeometry(.52,.17,10,24),mat(0x25292a,.98));t.position.set(x,.22,z);t.rotation.x=Math.PI/2;t.castShadow=true;scene.add(t);solidBoxes.push({x,z,hx:.68,hz:.68})}
+tire(-11,21);tire(-10.2,21.7);tire(11,26);
+
 for(let x of [-12,13]){groundShade(x,25,2.5,2,.28);let trunk=box(x,2,25,.7,4,.7,M.wood);trunk.material=M.wood;for(let j=0;j<4;j++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7-j*.2,1),M.green);crown.position.set(x+(Math.random()-.5),4.4+j*.4,25+(Math.random()-.5));crown.castShadow=true;scene.add(crown)}}
 const rockSolids=[];for(let i=0;i<24;i++){let x=(Math.random()-.5)*26,z=18+Math.random()*22;let rr=.25+Math.random()*.45;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rr,0),M.concrete);rock.position.set(x,.12,z);rock.rotation.set(Math.random(),Math.random(),Math.random());scene.add(rock);rockSolids.push({x,z,r:rr*.85})}
 // Fenêtres barricadées et points d'apparition
